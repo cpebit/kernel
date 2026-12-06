@@ -514,6 +514,24 @@ static const int rwnx_hwq2uapsd[NL80211_NUM_ACS] = {
 extern uint8_t scanning;
 int aicwf_dbg_level = LOGERROR;
 module_param(aicwf_dbg_level, int, 0660);
+
+/*
+ * Switches for testing Wi-Fi stalls (aawireless-issues#656). The defaults
+ * keep the vendor behaviour. tcp_ack_filter applies to the next frame sent,
+ * the coex values are sent to the firmware when the interface is brought up.
+ */
+bool rwnx_tcp_ack_filter = true;
+module_param_named(tcp_ack_filter, rwnx_tcp_ack_filter, bool, 0644);
+MODULE_PARM_DESC(tcp_ack_filter, "Hold back and merge outgoing TCP ACKs (default: 1)");
+static int coex_bt_on = 1;
+module_param(coex_bt_on, int, 0644);
+MODULE_PARM_DESC(coex_bt_on, "Tell the firmware Bluetooth is on, enabling BT/Wi-Fi coexistence (default: 1)");
+static int coex_disable_null = 0;
+module_param(coex_disable_null, int, 0644);
+MODULE_PARM_DESC(coex_disable_null, "Coexistence: disable null frames (default: 0)");
+static int coex_null_cts = 1;
+module_param(coex_null_cts, int, 0644);
+MODULE_PARM_DESC(coex_null_cts, "Coexistence: send CTS-to-self before Bluetooth slots (default: 1)");
 int testmode = 0;
 char aic_fw_path[200];
 u8 chip_sub_id = 0;
@@ -995,7 +1013,9 @@ static int rwnx_open(struct net_device *dev)
 
 #ifdef CONFIG_COEX
 		if (testmode == 0) {
-			rwnx_send_coex_req(rwnx_hw, 0, 1);
+			pr_info("aicwf: coex bt_on=%d disable_null=%d null_cts=%d, tcp_ack_filter=%d\n",
+					coex_bt_on, coex_disable_null, coex_null_cts, rwnx_tcp_ack_filter);
+			rwnx_send_coex_req(rwnx_hw, coex_bt_on, coex_disable_null, coex_null_cts);
 		}
 #endif
 

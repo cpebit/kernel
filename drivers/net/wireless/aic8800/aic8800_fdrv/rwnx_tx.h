@@ -193,4 +193,7 @@ void rwnx_txq_credit_update(struct rwnx_hw *rwnx_hw, int sta_idx, u8 tid,
 							s8 update);
 void rwnx_tx_push(struct rwnx_hw *rwnx_hw, struct rwnx_txhdr *txhdr, int flags);
 
+/* Module parameter tcp_ack_filter, see rwnx_main.c */
+extern bool rwnx_tcp_ack_filter;
+
 #endif /* _RWNX_TX_H_ */
