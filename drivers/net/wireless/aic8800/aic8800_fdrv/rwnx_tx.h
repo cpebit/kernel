@@ -125,6 +125,9 @@ struct rwnx_sw_txhdr {
 #endif
 	u32 need_cfm;
 	struct sk_buff *skb;
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0)
+	u64 mgmt_cookie;  /* cfg80211's mgmt_tx cookie, 0 if none; see rwnx_txdatacfm() */
+#endif
 
 	size_t map_len;
 	dma_addr_t dma_addr;
@@ -148,6 +151,10 @@ struct rwnx_txhdr {
 	char cache_guard[L1_CACHE_BYTES];
 	struct rwnx_hw_txhdr hw_hdr;
 };
+
+#ifdef CONFIG_BAND_STEERING
+void rwnx_probersp_work(struct work_struct *work);
+#endif
 
 u16 rwnx_select_txq(struct rwnx_vif *rwnx_vif, struct sk_buff *skb);
 netdev_tx_t rwnx_start_xmit(struct sk_buff *skb, struct net_device *dev);
